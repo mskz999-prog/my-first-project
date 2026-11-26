@@ -6,6 +6,8 @@
 //   切り出し、media[].photo の保存先にJPEGで書き出す。元写真が小さいので3倍に拡大して保存する
 //   （カルーセルで大きく表示したときのボケを少しでも抑えるため）。
 //   切り抜き位置を直したいときは、データの crop を書き換えてもう一度実行する（毎回上書き）。
+//   写真が傾いているときは media[].rotate（度。時計回りが＋）を書くと、先に回転してから切り抜く。
+//   このとき crop は「回転後の画像」上の座標（ラルフローレンで追加）。
 
 import fs from "node:fs";
 import path from "node:path";
@@ -36,7 +38,10 @@ for (const era of mod.eras) {
     const [x0, y0, x1, y1] = m.crop;
     const out = path.join(ASSETS_DIR, m.photo);
     fs.mkdirSync(path.dirname(out), { recursive: true });
-    await sharp(srcOf(m))
+    const base = m.rotate
+      ? await sharp(srcOf(m)).rotate(m.rotate, { background: "#ffffff" }).png().toBuffer()
+      : srcOf(m);
+    await sharp(base)
       .extract({ left: x0, top: y0, width: x1 - x0, height: y1 - y0 })
       .resize({ width: Math.min((x1 - x0) * SCALE, Math.max(MAX_W, x1 - x0)), kernel: "lanczos3" })
       .jpeg({ quality: 95 })

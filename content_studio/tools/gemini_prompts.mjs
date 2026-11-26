@@ -174,7 +174,7 @@ COLOR: ${g.colorText || "take the colors from the photos — the same depth of i
 SUBJECT DETAILS (must be accurate):
 ${(g.details || []).map((d) => `- ${d}`).join("\n")}
 
-COMPOSITION: landscape 3:2 canvas, the subject fills about 70% of the width with generous empty margin. Plain textured paper background only — no text, no logos, no watermark, no hanger.`;
+COMPOSITION: ${g.composition || "landscape 3:2 canvas, the subject fills about 70% of the width with generous empty margin. Plain textured paper background only — no text, no logos, no watermark, no hanger."}`;
 }
 
 const slots = slotsOf(mod);

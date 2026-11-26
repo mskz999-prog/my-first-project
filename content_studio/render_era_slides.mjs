@@ -893,7 +893,11 @@ function tagChapterHtml(era, index, total) {
 // 行（章）が3行以下だと見出しと表の間が空きすぎるので、タグ画像を少し大きくし、下の余白も減らす（BIG MACで追加）。
 function tagSummaryHtml(erasList, summaryData, index, total) {
   const few = erasList.length <= 3;
-  const artH = few ? 195 : 150;
+  // 章が5つ以上・1章のタグが4枚以上（ラルフローレン）でもはみ出さないよう縮める。4章・3枚以下の既存トピックは従来どおり。
+  const many = erasList.length > 4;
+  const maxTags = Math.max(...erasList.map((e) => e.media.length));
+  const tagW = Math.min(200, Math.floor((644 - 12 * (maxTags - 1)) / maxTags));
+  const artH = few ? 195 : many ? 92 : 150;
   const rows = erasList.map((era) => `
     <div class="ts-row">
       <div class="ts-left">
@@ -914,15 +918,15 @@ function tagSummaryHtml(erasList, summaryData, index, total) {
   ${sharedStyle()}
   .ts-head { text-align: center; margin: 26px 0 22px; }
   .ts-head h2 { margin: 0; font-size: 46px; color: #1a1a1a; letter-spacing: 4px; }
-  .ts-list { flex: 1; display: flex; flex-direction: column; justify-content: center; ${few ? "gap: 22px; padding-bottom: 130px;" : "gap: 18px; padding-bottom: 120px;"} }
+  .ts-list { flex: 1; display: flex; flex-direction: column; justify-content: center; ${few ? "gap: 22px; padding-bottom: 130px;" : many ? "gap: 10px; padding-bottom: 130px;" : "gap: 18px; padding-bottom: 120px;"} }
   .ts-row { display: flex; align-items: center; gap: 18px; background: #fffdf6; border: 1.5px solid #262019;
-    border-radius: 14px; padding: 14px 18px; }
+    border-radius: 14px; padding: ${many ? "9px 18px" : "14px 18px"}; }
   .ts-left { width: 250px; flex: none; }
   .ts-range { display: inline-block; background: #262019; color: #f0f0ee; font-size: 15px; font-weight: 700;
     padding: 3px 10px; border-radius: 6px; white-space: nowrap; }
   .ts-name { margin-top: 8px; font-size: 23px; font-weight: 800; color: #262019; line-height: 1.3; }
   .ts-tags { flex: 1; display: flex; gap: 12px; }
-  .ts-tag { width: 200px; text-align: center; }
+  .ts-tag { width: ${tagW}px; text-align: center; }
   .ts-art { height: ${artH}px; background: ${TAG_FRAME_BG}; border: 1.5px solid #1a1a1a; border-radius: 10px;
     box-shadow: inset 0 0 24px rgba(120,105,80,.18);
     display: flex; align-items: center; justify-content: center; overflow: hidden; }
